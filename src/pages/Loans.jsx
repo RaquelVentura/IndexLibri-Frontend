@@ -1,27 +1,24 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import http from '../api/http';
 import { useAuth } from '../context/AuthContext.jsx';
 import LoanTable from '../components/LoanTable.jsx';
 import AssignLoanForm from '../components/AssignLoanForm.jsx';
+import Pagination from '../components/Pagination.jsx';
+import usePaginatedList from '../hooks/usePaginatedList.js';
 
 export default function Loans() {
   const { user } = useAuth();
   const canManage = user?.role === 'administrador' || user?.role === 'encargado';
 
-  const [loans, setLoans] = useState([]);
   const [statusFilter, setStatusFilter] = useState('');
+  const {
+    items: loans,
+    meta,
+    setPage,
+    reload: loadLoans,
+  } = usePaginatedList('/loans', statusFilter ? { status: statusFilter } : {});
   const [showAssignForm, setShowAssignForm] = useState(false);
   const [assignError, setAssignError] = useState('');
-
-  async function loadLoans() {
-    const { data } = await http.get('/loans', { params: statusFilter ? { status: statusFilter } : {} });
-    setLoans(data.data ?? data);
-  }
-
-  useEffect(() => {
-    loadLoans();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [statusFilter]);
 
   async function handleReturn(loanId) {
     await http.post(`/loans/${loanId}/devolver`);
@@ -90,6 +87,8 @@ export default function Loans() {
         onReject={handleReject}
         onReturn={handleReturn}
       />
+
+      <Pagination meta={meta} onChange={setPage} />
     </div>
   );
 }

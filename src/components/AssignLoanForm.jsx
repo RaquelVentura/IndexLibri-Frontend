@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import http from '../api/http';
+import fetchAll from '../api/fetchAll.js';
 
 const EMPTY_FORM = { user_id: '', book_id: '' };
 
@@ -10,7 +11,7 @@ export default function AssignLoanForm({ onSubmit, onCancel }) {
 
   useEffect(() => {
     http.get('/clientes').then(({ data }) => setClients(data.data ?? data));
-    http.get('/books', { params: { only_available: true } }).then(({ data }) => setBooks(data.data ?? data));
+    fetchAll('/books', { only_available: true }).then(setBooks);
   }, []);
 
   function handleChange(event) {

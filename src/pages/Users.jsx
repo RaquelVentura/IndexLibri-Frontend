@@ -1,21 +1,17 @@
 import { useEffect, useState } from 'react';
 import http from '../api/http';
+import Pagination from '../components/Pagination.jsx';
+import usePaginatedList from '../hooks/usePaginatedList.js';
 
 const EMPTY_FORM = { role_id: '', name: '', email: '', phone: '', password: '' };
 
 export default function Users() {
-  const [users, setUsers] = useState([]);
+  const { items: users, meta, setPage, reload: loadUsers } = usePaginatedList('/users');
   const [roles, setRoles] = useState([]);
   const [form, setForm] = useState(EMPTY_FORM);
   const [showForm, setShowForm] = useState(false);
 
-  async function loadUsers() {
-    const { data } = await http.get('/users');
-    setUsers(data.data ?? data);
-  }
-
   useEffect(() => {
-    loadUsers();
     setRoles([
       { id: 1, name: 'administrador' },
       { id: 2, name: 'encargado' },
@@ -102,6 +98,8 @@ export default function Users() {
           ))}
         </tbody>
       </table>
+
+      <Pagination meta={meta} onChange={setPage} />
     </div>
   );
 }

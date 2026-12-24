@@ -3,25 +3,22 @@ import http from '../api/http';
 import { useAuth } from '../context/AuthContext.jsx';
 import BookForm from '../components/BookForm.jsx';
 import CategoryForm from '../components/CategoryForm.jsx';
+import Pagination from '../components/Pagination.jsx';
+import usePaginatedList from '../hooks/usePaginatedList.js';
 
 export default function Books() {
   const { user } = useAuth();
   const canManage = user?.role === 'administrador' || user?.role === 'encargado';
   const isCliente = user?.role === 'cliente';
 
-  const [books, setBooks] = useState([]);
   const [categories, setCategories] = useState([]);
   const [search, setSearch] = useState('');
+  const { items: books, meta, setPage, reload: loadBooks } = usePaginatedList('/books', { search });
   const [editingBook, setEditingBook] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [showCategoryForm, setShowCategoryForm] = useState(false);
   const [message, setMessage] = useState('');
   const [categoryError, setCategoryError] = useState('');
-
-  async function loadBooks() {
-    const { data } = await http.get('/books', { params: { search } });
-    setBooks(data.data ?? data);
-  }
 
   async function loadCategories() {
     const { data } = await http.get('/categories');
@@ -31,11 +28,6 @@ export default function Books() {
   useEffect(() => {
     loadCategories();
   }, []);
-
-  useEffect(() => {
-    loadBooks();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search]);
 
   async function handleCreate(form) {
     await http.post('/books', form);
@@ -171,6 +163,8 @@ export default function Books() {
           ))}
         </tbody>
       </table>
+
+      <Pagination meta={meta} onChange={setPage} />
     </div>
   );
 }
