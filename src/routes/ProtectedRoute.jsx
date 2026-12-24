@@ -5,7 +5,7 @@ export default function ProtectedRoute({ roles, children }) {
   const { user, loading } = useAuth();
 
   if (loading) {
-    return <p>Cargando...</p>;
+    return <main className="page"><p>Cargando…</p></main>;
   }
 
   if (!user) {

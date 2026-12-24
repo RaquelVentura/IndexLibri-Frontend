@@ -1,105 +1,85 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import http from '../api/http';
+import { initials, roleLabel } from '../api/roles.js';
+import { useAuth } from '../context/AuthContext.jsx';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
+import Icon from '../components/Icon.jsx';
 import Pagination from '../components/Pagination.jsx';
 import usePaginatedList from '../hooks/usePaginatedList.js';
 
-const EMPTY_FORM = { role_id: '', name: '', email: '', phone: '', password: '' };
-
 export default function Users() {
-  const { items: users, meta, setPage, reload: loadUsers } = usePaginatedList('/users');
-  const [roles, setRoles] = useState([]);
-  const [form, setForm] = useState(EMPTY_FORM);
-  const [showForm, setShowForm] = useState(false);
+  const { user: me } = useAuth();
+  const { items: users, meta, error, setPage, reload } = usePaginatedList('/users');
+  const [deactivating, setDeactivating] = useState(null);
 
-  useEffect(() => {
-    setRoles([
-      { id: 1, name: 'administrador' },
-      { id: 2, name: 'encargado' },
-      { id: 3, name: 'cliente' },
-    ]);
-  }, []);
-
-  function handleChange(event) {
-    const { name, value } = event.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-  }
-
-  async function handleSubmit(event) {
-    event.preventDefault();
-    await http.post('/users', form);
-    setForm(EMPTY_FORM);
-    setShowForm(false);
-    loadUsers();
-  }
-
-  async function handleDeactivate(userId) {
-    await http.delete(`/users/${userId}`);
-    loadUsers();
+  async function handleDeactivate() {
+    await http.delete(`/users/${deactivating.id}`);
+    reload();
   }
 
   return (
-    <div className="page">
-      <h1>Usuarios</h1>
-      <button onClick={() => setShowForm(!showForm)}>{showForm ? 'Cancelar' : 'Nuevo usuario'}</button>
+    <main className="page">
+      <div className="heading">
+        <h1>Usuarios</h1>
+        <Link className="btn btn-primary push" to="/usuarios/nuevo">
+          <Icon name="mas" />
+          Nuevo usuario
+        </Link>
+      </div>
+      {error && <p className="alert alert-error" role="alert">{error}</p>}
 
-      {showForm && (
-        <form onSubmit={handleSubmit} className="user-form">
-          <select name="role_id" value={form.role_id} onChange={handleChange} required>
-            <option value="">Selecciona rol</option>
-            {roles.map((role) => (
-              <option key={role.id} value={role.id}>
-                {role.name}
-              </option>
-            ))}
-          </select>
-          <input name="name" placeholder="Nombre" value={form.name} onChange={handleChange} required />
-          <input
-            name="email"
-            type="email"
-            placeholder="Correo"
-            value={form.email}
-            onChange={handleChange}
-            required
-          />
-          <input name="phone" placeholder="Teléfono" value={form.phone} onChange={handleChange} />
-          <input
-            name="password"
-            type="password"
-            placeholder="Contraseña"
-            value={form.password}
-            onChange={handleChange}
-            required
-          />
-          <button type="submit">Guardar</button>
-        </form>
-      )}
-
-      <table className="user-table">
-        <thead>
-          <tr>
-            <th>Nombre</th>
-            <th>Correo</th>
-            <th>Rol</th>
-            <th>Activo</th>
-            <th>Acción</th>
-          </tr>
-        </thead>
-        <tbody>
-          {users.map((user) => (
-            <tr key={user.id}>
-              <td>{user.name}</td>
-              <td>{user.email}</td>
-              <td>{user.role}</td>
-              <td>{user.active ? 'Sí' : 'No'}</td>
-              <td>
-                {user.active && <button onClick={() => handleDeactivate(user.id)}>Desactivar</button>}
-              </td>
+      {users.length > 0 && (
+        <table className="table">
+          <thead>
+            <tr>
+              <th>Usuario</th>
+              <th>Rol</th>
+              <th>Estado</th>
+              <th><span className="visually-hidden">Acciones</span></th>
             </tr>
-          ))}
-        </tbody>
-      </table>
-
+          </thead>
+          <tbody>
+            {users.map((user) => (
+              <tr key={user.id}>
+                <td className="cell-main">
+                  <span className="line">
+                    <span className={`avatar ${user.active ? '' : 'avatar-off'}`} aria-hidden="true">{initials(user.name)}</span>
+                    <span>
+                      <strong>{user.name}</strong>
+                      <small>{user.email}</small>
+                    </span>
+                  </span>
+                </td>
+                <td>{roleLabel(user.role)}</td>
+                <td><span className={`mark ${user.active ? '' : 'mark-muted'}`}>{user.active ? 'Activo' : 'Inactivo'}</span></td>
+                <td>
+                  <div className="row-actions">
+                    {user.id === me.id && <span className="muted">Tu cuenta</span>}
+                    {user.active && user.id !== me.id && (
+                      <button type="button" className="btn btn-outline-danger btn-small" onClick={() => setDeactivating(user)}>
+                        Desactivar
+                      </button>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
       <Pagination meta={meta} onChange={setPage} />
-    </div>
+
+      {deactivating && (
+        <ConfirmDialog
+          title={`¿Desactivar a ${deactivating.name}?`}
+          action="Desactivar"
+          onConfirm={handleDeactivate}
+          onClose={() => setDeactivating(null)}
+        >
+          Ya no podrá entrar a la biblioteca. Sus préstamos se conservan.
+        </ConfirmDialog>
+      )}
+    </main>
   );
 }

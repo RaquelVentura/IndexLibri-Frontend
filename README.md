@@ -22,9 +22,12 @@ Asegúrate de que `VITE_API_URL` en `.env` apunte al backend Laravel (por defect
 - `src/context/AuthContext.jsx`: estado global de sesión (login/logout/usuario actual).
 - `src/routes/ProtectedRoute.jsx`: protege rutas según autenticación y rol.
 - `src/pages/Login.jsx`: inicio de sesión.
-- `src/pages/Books.jsx`: catálogo de libros; CRUD para administrador/encargado, solicitud de préstamo para clientes.
-- `src/pages/Loans.jsx`: listado de préstamos (propios para clientes, todos para staff) y registro de devoluciones.
-- `src/pages/Users.jsx`: gestión de usuarios (solo administrador).
+- `src/pages/Catalog.jsx`, `BookDetail.jsx` y `MyLoans.jsx`: vistas del lector.
+- `src/pages/ManageBooks.jsx`, `BookEditor.jsx` y `ManageLoans.jsx`: vistas de administrador y encargado.
+- `src/pages/Books.jsx` y `Loans.jsx`: eligen la vista según el rol.
+- `src/pages/Users.jsx` y `NewUser.jsx`: gestión de usuarios (solo administrador).
+- `src/components/Sprite.jsx`: el torogoz, el logo y las hojas, dibujados en SVG.
+- `src/components/Cover.jsx`: la foto del libro o, si no tiene, una portada con su título y autor.
 
 ## Roles y accesos en el frontend
 

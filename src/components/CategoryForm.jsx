@@ -1,36 +1,45 @@
 import { useState } from 'react';
+import http from '../api/http';
+import { errorMessage } from '../api/errors.js';
+import Dialog from './Dialog.jsx';
 
-const EMPTY_FORM = { name: '', description: '' };
-
-export default function CategoryForm({ onSubmit, onCancel }) {
-  const [form, setForm] = useState(EMPTY_FORM);
+export default function CategoryForm({ onSaved, onClose }) {
+  const [form, setForm] = useState({ name: '', description: '' });
+  const [error, setError] = useState('');
 
   function handleChange(event) {
     const { name, value } = event.target;
     setForm((prev) => ({ ...prev, [name]: value }));
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    onSubmit(form);
-    setForm(EMPTY_FORM);
+    try {
+      await http.post('/categories', form);
+      onSaved();
+      onClose();
+    } catch (err) {
+      setError(errorMessage(err));
+    }
   }
 
   return (
-    <form onSubmit={handleSubmit} className="category-form">
-      <input name="name" placeholder="Nombre de la categoría" value={form.name} onChange={handleChange} required />
-      <input
-        name="description"
-        placeholder="Descripción (opcional)"
-        value={form.description}
-        onChange={handleChange}
-      />
-      <div className="book-form-actions">
-        <button type="submit">Guardar</button>
-        <button type="button" onClick={onCancel}>
-          Cancelar
-        </button>
-      </div>
-    </form>
+    <Dialog title="Nueva categoría" onClose={onClose}>
+      <form onSubmit={handleSubmit} className="fields">
+        <label>
+          Nombre
+          <input name="name" value={form.name} onChange={handleChange} maxLength={100} required />
+        </label>
+        <label>
+          Descripción
+          <input name="description" value={form.description} onChange={handleChange} maxLength={255} placeholder="Opcional" />
+        </label>
+        {error && <p className="alert alert-error" role="alert">{error}</p>}
+        <div className="actions">
+          <button type="button" className="btn btn-line" onClick={onClose}>Cancelar</button>
+          <button type="submit" className="btn btn-primary">Guardar categoría</button>
+        </div>
+      </form>
+    </Dialog>
   );
 }

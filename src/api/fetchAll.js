@@ -7,7 +7,7 @@ export default async function fetchAll(url, params = {}) {
   let lastPage = 1;
 
   do {
-    const { data } = await http.get(url, { params: { ...params, page } });
+    const { data } = await http.get(url, { params: { ...params, page, per_page: 60 } });
     items.push(...data.data);
     lastPage = data.meta.last_page;
     page += 1;
