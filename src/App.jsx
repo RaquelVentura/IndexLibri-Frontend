@@ -1,4 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
+import Footer from './components/Footer.jsx';
 import Navbar from './components/Navbar.jsx';
 import Sprite from './components/Sprite.jsx';
 import ProtectedRoute from './routes/ProtectedRoute.jsx';
@@ -35,6 +36,7 @@ export default function App() {
         ))}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <Footer />
     </>
   );
 }
