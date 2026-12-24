@@ -3,6 +3,7 @@ import { initials, roleLabel } from '../api/roles.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import Icon from './Icon.jsx';
 import Logo from './Logo.jsx';
+import PendingCount from './PendingCount.jsx';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -33,6 +34,7 @@ export default function Navbar() {
           <NavLink key={to} to={to} state={{ home: true }} end={to === '/'}>
             <Icon name={icon} />
             {label}
+            {to === '/prestamos' && <PendingCount />}
           </NavLink>
         ))}
       </nav>

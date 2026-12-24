@@ -347,6 +347,22 @@ textarea {
   display: none;
 }
 
+/* Solicitudes pendientes */
+
+.count {
+  display: inline-block;
+  min-width: 22px;
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: var(--radius);
+  background: var(--lime);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 22px;
+  text-align: center;
+}
+
 .avatar,
 .account summary {
   display: inline-grid;
@@ -1397,6 +1413,7 @@ textarea {
   }
 
   .nav a {
+    position: relative;
     display: grid;
     justify-items: center;
     align-content: center;
@@ -1413,6 +1430,17 @@ textarea {
 
   .nav .icon {
     display: block;
+  }
+
+  .nav .count {
+    position: absolute;
+    top: 2px;
+    left: calc(50% + 8px);
+    min-width: 18px;
+    margin: 0;
+    padding: 0 5px;
+    font-size: 12px;
+    line-height: 18px;
   }
 
   .page {

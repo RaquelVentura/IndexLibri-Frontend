@@ -7,6 +7,8 @@ import Icon from '../components/Icon.jsx';
 import LoanForm from '../components/LoanForm.jsx';
 import LoanStatus from '../components/LoanStatus.jsx';
 import Pagination from '../components/Pagination.jsx';
+import PendingCount from '../components/PendingCount.jsx';
+import { usePendingLoans } from '../context/PendingLoansContext.jsx';
 import useFilters from '../hooks/useFilters.js';
 import usePaginatedList from '../hooks/usePaginatedList.js';
 
@@ -23,6 +25,7 @@ export default function ManageLoans() {
   const [params, setFilter] = useFilters();
   const status = params.get('estado') ?? '';
   const { items: loans, meta, loading, error, setPage, reload } = usePaginatedList('/loans', { status });
+  const { refresh: refreshPending } = usePendingLoans();
   const [creating, setCreating] = useState(false);
   const [busyId, setBusyId] = useState(null);
   const [actionError, setActionError] = useState('');
@@ -37,6 +40,7 @@ export default function ManageLoans() {
     } finally {
       setBusyId(null);
       reload();
+      refreshPending();
     }
   }
 
@@ -62,6 +66,7 @@ export default function ManageLoans() {
             onClick={() => setFilter('estado', value)}
           >
             {label}
+            {value === 'solicitado' && <PendingCount />}
           </button>
         ))}
       </div>
