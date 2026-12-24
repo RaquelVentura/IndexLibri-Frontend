@@ -1,12 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Navigate } from 'react-router-dom';
+import http from '../api/http';
 import { errorMessage } from '../api/errors.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import Cover from '../components/Cover.jsx';
 import PasswordInput from '../components/PasswordInput.jsx';
 
-const DEMIAN = { id: 1, title: 'Demian', author: 'Hermann Hesse' };
-const JICARAS = { id: 2, title: 'Jícaras tristes', author: 'Alfredo Espino' };
+// Acompañan al ave si la biblioteca está vacía o no responde
+const DEFAULT_BOOKS = [
+  { id: 1, title: 'Demian', author: 'Hermann Hesse' },
+  { id: 2, title: 'Jícaras tristes', author: 'Alfredo Espino' },
+];
 
 export default function Login() {
   const { user, login } = useAuth();
@@ -14,6 +18,14 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [books, setBooks] = useState([]);
+
+  useEffect(() => {
+    http
+      .get('/libros-de-bienvenida')
+      .then(({ data }) => setBooks(data.data.length === 2 ? data.data : DEFAULT_BOOKS))
+      .catch(() => setBooks(DEFAULT_BOOKS));
+  }, []);
 
   if (user) {
     return <Navigate to="/" replace />;
@@ -49,8 +61,11 @@ export default function Login() {
             <path d="M-10 366C70 338 160 354 250 346c50-5 90-22 130-46 60-36 140-50 260-60" stroke="#a8683a" strokeWidth="15" fill="none" />
             <use href="#hojas" x="318" y="282" width="40" height="32" />
           </svg>
-          <span className="scene-book scene-book-1"><Cover book={DEMIAN} decorative /></span>
-          <span className="scene-book scene-book-2"><Cover book={JICARAS} decorative /></span>
+          {books.map((book, index) => (
+            <span key={book.id} className={`scene-book scene-book-${index + 1}`}>
+              <Cover book={book} decorative />
+            </span>
+          ))}
           <svg className="scene-bird" viewBox="0 0 120 200">
             <use href="#ave" />
           </svg>

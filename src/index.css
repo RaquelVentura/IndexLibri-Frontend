@@ -1270,6 +1270,13 @@ textarea {
 
 .scene-book {
   position: absolute;
+  transition: opacity 0.4s ease;
+}
+
+@starting-style {
+  .scene-book {
+    opacity: 0;
+  }
 }
 
 .scene-book-1 {
