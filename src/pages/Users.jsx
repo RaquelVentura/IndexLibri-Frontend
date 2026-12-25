@@ -6,11 +6,13 @@ import { useAuth } from '../context/AuthContext.jsx';
 import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import Icon from '../components/Icon.jsx';
 import Pagination from '../components/Pagination.jsx';
+import ReaderDialog from '../components/ReaderDialog.jsx';
 import usePaginatedList from '../hooks/usePaginatedList.js';
 
 export default function Users() {
   const { user: me } = useAuth();
   const { items: users, meta, error, setPage, reload } = usePaginatedList('/users');
+  const [reader, setReader] = useState(null);
   const [deactivating, setDeactivating] = useState(null);
 
   async function handleDeactivate() {
@@ -52,9 +54,15 @@ export default function Users() {
                   </span>
                 </td>
                 <td>{roleLabel(user.role)}</td>
-                <td><span className={`mark ${user.active ? '' : 'mark-muted'}`}>{user.active ? 'Activo' : 'Inactivo'}</span></td>
+                <td>
+                  <span className={`mark ${user.active ? '' : 'mark-muted'}`}>{user.active ? 'Activo' : 'Inactivo'}</span>
+                  {user.lending_blocked && <span className="mark mark-warn mark-below">No prestar por ahora</span>}
+                </td>
                 <td>
                   <div className="row-actions">
+                    {user.role === 'cliente' && (
+                      <button type="button" className="btn btn-small" onClick={() => setReader(user)}>Historial</button>
+                    )}
                     {user.id === me.id && <span className="muted">Tu cuenta</span>}
                     {user.active && user.id !== me.id && (
                       <button type="button" className="btn btn-outline-danger btn-small" onClick={() => setDeactivating(user)}>
@@ -70,6 +78,7 @@ export default function Users() {
       )}
       <Pagination meta={meta} onChange={setPage} />
 
+      {reader && <ReaderDialog reader={reader} onSaved={reload} onClose={() => setReader(null)} />}
       {deactivating && (
         <ConfirmDialog
           title={`¿Desactivar a ${deactivating.name}?`}

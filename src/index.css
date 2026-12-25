@@ -209,7 +209,7 @@ button {
 
 /* Campos */
 
-input:not([type='radio'], [type='file']),
+input:not([type='radio'], [type='checkbox'], [type='file']),
 select,
 textarea {
   width: 100%;
@@ -483,6 +483,36 @@ textarea {
 .alert-error {
   background: #fbe9df;
   color: #7f2e0c;
+}
+
+.alert-warn {
+  background: #fdf3d6;
+  color: #6b4a00;
+}
+
+.alert-info {
+  background: var(--mint);
+}
+
+.reader-notice {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+}
+
+.link:hover {
+  text-decoration-color: currentColor;
 }
 
 .back {
@@ -1177,6 +1207,75 @@ textarea {
   margin-top: 8px;
 }
 
+/* Estado de los libros e historial del lector */
+
+.roles-inline {
+  grid-template-columns: 1fr 1fr;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.roles-inline legend {
+  grid-column: 1 / -1;
+  font-size: 15px;
+}
+
+.fields .role {
+  display: flex;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.fields .check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+}
+
+.check input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--teal);
+}
+
+.facts.facts-reader {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.facts-reader dd {
+  font-size: 24px;
+}
+
+.damage-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.damage-list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius);
+  background: var(--mint);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.damage-list span {
+  grid-column: 1 / -1;
+}
+
+.mark-below {
+  display: flex;
+  margin-top: 4px;
+}
+
 /* Ventanas */
 
 .dialog {
@@ -1639,7 +1738,8 @@ textarea {
     padding: 18px;
   }
 
-  .fields-grid {
+  .fields-grid,
+  .roles-inline {
     grid-template-columns: 1fr;
   }
 
